@@ -1,0 +1,47 @@
+services:
+  contentforge-frontend:
+    container_name: contentforge-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: https://apicontent.somer.dev
+    restart: always
+    ports:
+      - "127.0.0.1:3005:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_BASE_URL: https://apicontent.somer.dev
+    depends_on:
+      - contentforge-api
+
+  contentforge-api:
+    container_name: contentforge-api
+    build:
+      context: ./backend/ContentForge.Api
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "127.0.0.1:5010:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=contentforge-db;Port=5432;Database=contentforge;Username=contentforge_user;Password=4mpI1QxCoGg2zaOhWAjiuPXysr5JFRfBVNU9MKcl
+      Jwt__Key: aJ4qMYRXwukWN3V1K2EISnAcFm86ilGgPyD5ZrdTHfBLzp0bjhQ9oCsOtUev7x
+      Jwt__Issuer: ContentForge
+      Jwt__Audience: ContentForgeClient
+    depends_on:
+      - contentforge-db
+
+  contentforge-db:
+    container_name: contentforge-db
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_DB: contentforge
+      POSTGRES_USER: contentforge_user
+      POSTGRES_PASSWORD: 4mpI1QxCoGg2zaOhWAjiuPXysr5JFRfBVNU9MKcl
+    volumes:
+      - contentforge_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  contentforge_postgres_data:

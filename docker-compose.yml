@@ -1,0 +1,41 @@
+services:
+  contentforge-api:
+    container_name: contentforge-api
+    build:
+      context: ./backend/ContentForge.Api
+      dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=contentforge-db;Port=5432;Database=contentforge;Username=contentforge_user;Password=contentforge_password
+      Jwt__Key: contentforge_super_secret_development_key_please_change_this_later_123456789
+      Jwt__Issuer: ContentForge
+      Jwt__Audience: ContentForgeClient
+    depends_on:
+      - contentforge-db
+
+  contentforge-db:
+    container_name: contentforge-db
+    image: postgres:16
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: contentforge
+      POSTGRES_USER: contentforge_user
+      POSTGRES_PASSWORD: contentforge_password
+    volumes:
+      - contentforge_postgres_data:/var/lib/postgresql/data
+
+  contentforge-adminer:
+    container_name: contentforge-adminer
+    image: adminer:latest
+    restart: always
+    ports:
+      - "8081:8080"
+    depends_on:
+      - contentforge-db
+
+volumes:
+  contentforge_postgres_data:
